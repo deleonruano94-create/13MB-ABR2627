@@ -103,3 +103,36 @@ preparacion:
 visualizacion:
   dpi: 110
   estilo: whitegrid
+
+# =====================================================================
+# AP2 - Modelado, evaluación, despliegue y monitoreo
+# =====================================================================
+modelado:
+  target: sentimiento
+  columna_texto: texto_resena
+  semilla: 42
+  proporcion_test: 0.10        # igual que MD01: 10 % prueba
+  proporcion_validacion: 0.22  # 22 % del 90 % restante ≈ 20 % del total
+  cv_folds: 5
+  tfidf_max_features: 300
+  # Técnicas replicadas de la libreta MD01 (MVP)
+  candidatos: [dummy, regresion_logistica, linear_svc, knn, arbol_decision]
+  modelo_final: regresion_logistica
+  experimento_mlflow: "AP2 - Replica experimentacion MVP"
+  nombre_modelo_registrado: "modelo-sentimiento"
+  ruta_modelo: models/modelo.joblib
+  ruta_test: data/processed/test.csv
+  ruta_reportes: reports/modelo
+
+# Criterios de aceptación del modelo (tests de tests/test_modelo.py)
+evaluacion:
+  accuracy_min: 0.80              # objetivo del negocio
+  f1_macro_min: 0.75
+  recall_negativo_min: 0.80       # prioridad: detectar insatisfacción
+  mejora_sobre_baseline_min: 0.10 # puntos de accuracy sobre el modelo base
+
+monitoreo:
+  tamano_muestra: 300
+  accuracy_alerta: 0.80
+  desvio_clases_alerta: 0.10      # desvío máximo en la proporción de clases predichas
+  ruta_reportes: reports/monitoreo

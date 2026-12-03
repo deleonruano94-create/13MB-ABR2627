@@ -1,0 +1,41 @@
+# =====================================================================
+# Monitoreo del modelo en producción (AP2 - Actividad 4)
+#
+# Cada lunes (y manualmente) envía a la API publicada una muestra de reseñas
+# con sentimiento conocido, calcula accuracy, F1, recall de "Negativo",
+# deriva de clases y latencia, registra el resultado en MLflow (DagsHub) y
+# marca el workflow en rojo si alguna métrica supera los umbrales.
+#
+# Variables necesarias (Settings > Secrets and variables > Actions):
+#   Variable API_URL  (por ejemplo https://sentimiento-api.onrender.com)
+#   Secretos DAGSHUB_USER, DAGSHUB_TOKEN
+# =====================================================================
+name: Monitoreo del modelo en producción
+
+on:
+  schedule:
+    - cron: "17 13 * * 1"   # lunes 13:17 UTC (07:17 en Guatemala)
+  workflow_dispatch:
+
+jobs:
+  monitoreo:
+    runs-on: ubuntu-latest
+    env:
+      API_URL: ${{ vars.API_URL }}
+      MLFLOW_TRACKING_URI: https://dagshub.com/${{ github.repository }}.mlflow
+      MLFLOW_TRACKING_USERNAME: ${{ secrets.DAGSHUB_USER }}
+      MLFLOW_TRACKING_PASSWORD: ${{ secrets.DAGSHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync
+
+      - name: Evaluar el modelo publicado
+        run: uv run python -m src.monitoreo
+
+      - name: Publicar reporte de monitoreo
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reporte-monitoreo
+          path: reports/monitoreo/

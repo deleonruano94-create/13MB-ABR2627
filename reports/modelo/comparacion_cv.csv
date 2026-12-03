@@ -1,0 +1,6 @@
+tecnica,cv_accuracy_media,cv_accuracy_std
+linear_svc,0.8663,0.0035
+regresion_logistica,0.8641,0.0028
+arbol_decision,0.8126,0.0073
+knn,0.6784,0.0046
+dummy,0.6454,0.0001

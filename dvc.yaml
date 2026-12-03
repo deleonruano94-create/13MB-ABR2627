@@ -97,3 +97,67 @@ stages:
           cache: false
       - reports/calidad/junit_processed.xml:
           cache: false
+
+  # ===================================================================
+  # AP2 - Modelado y evaluación (MLOps)
+  #   preparar ─> experimentar ─> entrenar ─> evaluar
+  # ===================================================================
+
+  experimentar:
+    desc: "Replica la comparación de técnicas del MVP (MD01) y la registra en MLflow"
+    cmd: python -m src.experimentacion
+    deps:
+      - data/processed/datos_integrados.csv
+      - src/experimentacion.py
+      - src/modelo.py
+    params:
+      - modelado.candidatos
+      - modelado.cv_folds
+      - modelado.semilla
+      - modelado.tfidf_max_features
+    outs:
+      - reports/modelo/comparacion_cv.csv:
+          cache: false
+
+  entrenar:
+    desc: "Entrena, evalúa y registra en MLflow el modelo definitivo"
+    cmd: python -m src.entrenamiento
+    deps:
+      - data/processed/datos_integrados.csv
+      - reports/modelo/comparacion_cv.csv
+      - src/entrenamiento.py
+      - src/modelo.py
+      - src/evaluacion.py
+    params:
+      - modelado
+    outs:
+      # se versionan en Git (cache: false) porque la API los necesita al desplegarse
+      - models/modelo.joblib:
+          cache: false
+      - data/processed/test.csv:
+          cache: false
+      - reports/modelo/info_modelo.json:
+          cache: false
+      - reports/modelo/matriz_confusion_test.png:
+          cache: false
+    metrics:
+      - reports/modelo/metricas.json:
+          cache: false
+
+  evaluar:
+    desc: "Tests del modelo (criterios de éxito) y de la API"
+    cmd: >-
+      python -m pytest tests/test_modelo.py tests/test_api.py -q
+      --junitxml=reports/modelo/junit_modelo.xml
+    deps:
+      - models/modelo.joblib
+      - data/processed/test.csv
+      - tests/test_modelo.py
+      - tests/test_api.py
+      - api/main.py
+      - src/features.py
+    params:
+      - evaluacion
+    outs:
+      - reports/modelo/junit_modelo.xml:
+          cache: false

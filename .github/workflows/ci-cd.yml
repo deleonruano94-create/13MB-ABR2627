@@ -1,0 +1,77 @@
+# =====================================================================
+# CI/CD del proyecto (AP2 - Actividad 4)
+#
+# Se ejecuta ante cada push a main que modifique datos, código, parámetros
+# o el modelo, y también manualmente (workflow_dispatch):
+#   1. Instala el entorno (uv) y descarga los datos versionados (DVC/DagsHub).
+#   2. Reproduce el pipeline (dvc repro): solo corre las etapas con cambios.
+#      Si hay cambios en el modelo, lo reentrena y lo registra en MLflow.
+#   3. Ejecuta todos los tests (calidad de datos, preparación, modelo y API).
+#   4. Si todo pasa, despliega la nueva versión de la API (Render).
+#      La interfaz (Streamlit Community Cloud) se actualiza sola con el push.
+#
+# Secretos necesarios (Settings > Secrets and variables > Actions):
+#   DAGSHUB_USER, DAGSHUB_TOKEN, RENDER_DEPLOY_HOOK
+# =====================================================================
+name: CI/CD - pipeline, tests y despliegue
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "api/**"
+      - "params.yaml"
+      - "dvc.yaml"
+      - "dvc.lock"
+      - "data/**/*.dvc"
+      - "models/**"
+      - ".github/workflows/ci-cd.yml"
+  workflow_dispatch:
+
+jobs:
+  pipeline-y-tests:
+    runs-on: ubuntu-latest
+    env:
+      MLFLOW_TRACKING_URI: https://dagshub.com/${{ github.repository }}.mlflow
+      MLFLOW_TRACKING_USERNAME: ${{ secrets.DAGSHUB_USER }}
+      MLFLOW_TRACKING_PASSWORD: ${{ secrets.DAGSHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar uv y el entorno del proyecto
+        uses: astral-sh/setup-uv@v6
+      - run: uv sync
+
+      - name: Configurar credenciales de DVC (DagsHub) y descargar datos
+        run: |
+          uv run dvc remote modify storage --local auth basic
+          uv run dvc remote modify storage --local user "${{ secrets.DAGSHUB_USER }}"
+          uv run dvc remote modify storage --local password "${{ secrets.DAGSHUB_TOKEN }}"
+          uv run dvc pull
+
+      - name: Reproducir el pipeline (solo etapas con cambios)
+        run: uv run dvc repro
+
+      - name: Ejecutar todos los tests
+        run: uv run pytest -q --junitxml=reports/junit_ci.xml
+
+      - name: Publicar reportes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reportes
+          path: reports/
+
+  desplegar-api:
+    needs: pipeline-y-tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Disparar el despliegue en Render
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "RENDER_DEPLOY_HOOK no configurado: se omite el despliegue"; exit 0; fi
+          curl -fsS -X POST "$HOOK"
+          echo "Despliegue solicitado a Render"

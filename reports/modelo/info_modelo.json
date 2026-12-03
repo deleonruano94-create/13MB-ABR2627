@@ -1,0 +1,69 @@
+{
+  "tecnica": "regresion_logistica",
+  "fecha_entrenamiento": "2026-12-03T16:29:10",
+  "mlflow_run_id": "20c33a0fb4e6408bad44c03c53c079d1",
+  "mlflow_tracking_uri": "https://dagshub.com/deleonruano94-create/13MB-ABR2627.mlflow",
+  "modelo_registrado": "modelo-sentimiento",
+  "version_registrada": "1",
+  "datos_md5": "5446bd60bc33ee0676a5244f7144cf5b",
+  "clases": [
+    "Negativo",
+    "Neutral",
+    "Positivo"
+  ],
+  "columnas_entrada": [
+    "categoria_producto",
+    "canal_compra",
+    "plataforma",
+    "texto_resena",
+    "tiempo_respuesta_horas",
+    "problema_resuelto",
+    "reclamo_formal",
+    "importe_compra",
+    "edad",
+    "genero",
+    "ciudad",
+    "antiguedad_cliente_meses",
+    "longitud_resena",
+    "cantidad_palabras_resena",
+    "tiempo_respuesta_dias",
+    "resenas_previas_cliente",
+    "mes_resena",
+    "dia_semana_resena"
+  ],
+  "distribucion_entrenamiento": {
+    "Positivo": 0.6454,
+    "Negativo": 0.1787,
+    "Neutral": 0.1758
+  },
+  "metricas_test": {
+    "accuracy": 0.874,
+    "f1_macro": 0.8419,
+    "precision_negativo": 0.896,
+    "recall_negativo": 0.906,
+    "f1_negativo": 0.901,
+    "precision_neutral": 0.6122,
+    "recall_neutral": 0.8182,
+    "f1_neutral": 0.7004,
+    "precision_positivo": 0.9726,
+    "recall_positivo": 0.8803,
+    "f1_positivo": 0.9242
+  },
+  "matriz_confusion_test": [
+    [
+      405,
+      40,
+      2
+    ],
+    [
+      42,
+      360,
+      38
+    ],
+    [
+      5,
+      188,
+      1420
+    ]
+  ]
+}

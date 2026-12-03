@@ -345,3 +345,140 @@ stages:
       hash: md5
       md5: 6268ce3394278ac4aa375fad19ac7171
       size: 1049
+  experimentar:
+    cmd: python -m src.experimentacion
+    deps:
+    - path: data/processed/datos_integrados.csv
+      hash: md5
+      md5: 5446bd60bc33ee0676a5244f7144cf5b
+      size: 5327617
+    - path: src/experimentacion.py
+      hash: md5
+      md5: 98bdb177a9f8d33c2e3541b2deb62a2d
+      size: 3297
+    - path: src/modelo.py
+      hash: md5
+      md5: 1b15518bee9341099784fda780907708
+      size: 2590
+    params:
+      params.yaml:
+        modelado.candidatos:
+        - dummy
+        - regresion_logistica
+        - linear_svc
+        - knn
+        - arbol_decision
+        modelado.cv_folds: 5
+        modelado.semilla: 42
+        modelado.tfidf_max_features: 300
+    outs:
+    - path: reports/modelo/comparacion_cv.csv
+      hash: md5
+      md5: 7e351336797f3807f62c7f1c54701b5c
+      size: 174
+  entrenar:
+    cmd: python -m src.entrenamiento
+    deps:
+    - path: data/processed/datos_integrados.csv
+      hash: md5
+      md5: 5446bd60bc33ee0676a5244f7144cf5b
+      size: 5327617
+    - path: reports/modelo/comparacion_cv.csv
+      hash: md5
+      md5: 7e351336797f3807f62c7f1c54701b5c
+      size: 174
+    - path: src/entrenamiento.py
+      hash: md5
+      md5: 0634c8476cee4d4f8bb6ef8c92aa05b6
+      size: 6986
+    - path: src/evaluacion.py
+      hash: md5
+      md5: c9e1c65678ab27b82aba0f4e9fd4bd30
+      size: 1170
+    - path: src/modelo.py
+      hash: md5
+      md5: 1b15518bee9341099784fda780907708
+      size: 2590
+    params:
+      params.yaml:
+        modelado:
+          target: sentimiento
+          columna_texto: texto_resena
+          semilla: 42
+          proporcion_test: 0.1
+          proporcion_validacion: 0.22
+          cv_folds: 5
+          tfidf_max_features: 300
+          candidatos:
+          - dummy
+          - regresion_logistica
+          - linear_svc
+          - knn
+          - arbol_decision
+          modelo_final: regresion_logistica
+          experimento_mlflow: AP2 - Replica experimentacion MVP
+          nombre_modelo_registrado: modelo-sentimiento
+          ruta_modelo: models/modelo.joblib
+          ruta_test: data/processed/test.csv
+          ruta_reportes: reports/modelo
+    outs:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 6ec15dd1c0aa2089ceb6c1da697b0422
+      size: 529557
+    - path: models/modelo.joblib
+      hash: md5
+      md5: 8802323de4bca828a7abc2ea5d908fb3
+      size: 17265
+    - path: reports/modelo/info_modelo.json
+      hash: md5
+      md5: 47d857f103eeb256190077ed7cc2368c
+      size: 1542
+    - path: reports/modelo/matriz_confusion_test.png
+      hash: md5
+      md5: a4e7e39e37ad91782115464df724065d
+      size: 29883
+    - path: reports/modelo/metricas.json
+      hash: md5
+      md5: 7a2a31345ae21ac79d8a5734318f0baa
+      size: 193
+  evaluar:
+    cmd: python -m pytest tests/test_modelo.py tests/test_api.py -q 
+      --junitxml=reports/modelo/junit_modelo.xml
+    deps:
+    - path: api/main.py
+      hash: md5
+      md5: c8ff01caa864a088281c63bd15f47a4a
+      size: 5439
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 6ec15dd1c0aa2089ceb6c1da697b0422
+      size: 529557
+    - path: models/modelo.joblib
+      hash: md5
+      md5: 8802323de4bca828a7abc2ea5d908fb3
+      size: 17265
+    - path: src/features.py
+      hash: md5
+      md5: 43408a7c016e9f6fac4a59654761c493
+      size: 957
+    - path: tests/test_api.py
+      hash: md5
+      md5: 6a7e67022e1be1e59940701c1642dd00
+      size: 1836
+    - path: tests/test_modelo.py
+      hash: md5
+      md5: 4f2b010e0988600735a95c29885751bc
+      size: 3824
+    params:
+      params.yaml:
+        evaluacion:
+          accuracy_min: 0.8
+          f1_macro_min: 0.75
+          recall_negativo_min: 0.8
+          mejora_sobre_baseline_min: 0.1
+    outs:
+    - path: reports/modelo/junit_modelo.xml
+      hash: md5
+      md5: 922b0809f9d70f6b696b3a6a28a1f991
+      size: 1612

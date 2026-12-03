@@ -1,0 +1,8 @@
+{
+  "tecnica": "regresion_logistica",
+  "accuracy_test": 0.874,
+  "f1_macro_test": 0.8419,
+  "recall_negativo_test": 0.906,
+  "accuracy_val": 0.8655,
+  "accuracy_baseline_test": 0.6452
+}
